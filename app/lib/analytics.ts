@@ -1,6 +1,6 @@
 "use client";
 
-import { versao2MetaPixelId } from "./meta-pixel";
+import { versao2MetaPixelId, versao2MetaPhoneKey } from "./meta-pixel";
 
 declare global { interface Window { fbq?: (...args: unknown[]) => void; gtag?: (...args: unknown[]) => void; ttq?: { track: (event: string, data?: Record<string, unknown>) => void }; } }
 
@@ -33,7 +33,7 @@ export function identifyMetaCustomer(phone: string, name?: string) {
     ...(nameParts[0] ? { fn: nameParts[0] } : {}),
     ...(nameParts.length > 1 ? { ln: nameParts.at(-1) } : {}),
   });
-  window.sessionStorage.setItem("meta:advanced-matching:phone", `55${normalized}`);
+  window.sessionStorage.setItem(activeMetaPixelId() === versao2MetaPixelId ? versao2MetaPhoneKey : "meta:advanced-matching:phone", `55${normalized}`);
   window.sessionStorage.setItem(key, "1");
 }
 
