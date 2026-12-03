@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { withApiMonitoring } from "../_shared/api-observability.ts";
-import { trackMetaInitiateCheckout } from "../_shared/meta.ts";
+import { isVersao2MetaSource, trackMetaInitiateCheckout } from "../_shared/meta.ts";
 import { trackTikTokInitiateCheckout } from "../_shared/tiktok.ts";
 
 const corsHeaders = {
@@ -98,7 +98,7 @@ Deno.serve((request) => withApiMonitoring("create-pix", request, async () => {
     const { data: order, error: orderError } = await supabase.from("orders").insert({ recipient: input.recipient, style: input.style, honoree: input.name.trim(), story: input.story.trim(), lyric_text: lyrics, buyer_name: input.buyerName.trim(), buyer_phone: phone, amount_cents: amountCents, quiz_data: quiz, delivery_mode: input.deliveryMode === "download" ? "download" : "whatsapp", music_url: existingVersions[0] ?? null, music_versions: existingVersions }).select("id,buyer_phone,amount_cents").single();
     if (orderError || !order) throw new Error("Não foi possível registrar o pedido.");
 
-    await trackMetaInitiateCheckout(order, request, /^initiate_[\w-]{20,100}$/.test(input.metaEventId ?? "") ? input.metaEventId : undefined);
+    await trackMetaInitiateCheckout(isVersao2MetaSource(tracking.event_source_url) ? { ...order, quiz_data: quiz, buyer_name: input.buyerName.trim() } : order, request, /^initiate_[\w-]{20,100}$/.test(input.metaEventId ?? "") ? input.metaEventId : undefined);
     const tikTokCheckout = await trackTikTokInitiateCheckout(order, request, /^initiate_[\w-]{20,100}$/.test(input.metaEventId ?? "") ? input.metaEventId : undefined);
     if (!tikTokCheckout.delivered) console.error("TikTok Events API InitiateCheckout não entregue", { orderId: order.id, eventId: tikTokCheckout.eventId, error: tikTokCheckout.error });
 

@@ -11,16 +11,25 @@ function moneyValue(order: Record<string, unknown>) {
   return Math.round(amountCents) / 100;
 }
 
+export function isVersao2MetaSource(source: unknown) {
+  try {
+    const url = new URL(String(source ?? ""));
+    return url.origin === "https://musica.memberproduto.shop" && /^\/versao2\/?$/.test(url.pathname);
+  } catch { return false; }
+}
+
 type MetaResult = { delivered: boolean; eventId: string; error?: string };
 const normalized = (value: unknown) => String(value ?? "").trim().toLowerCase().replace(/\s+/g, " ");
 
 async function sendMetaEvent(eventName: "InitiateCheckout" | "Purchase", order: Record<string, unknown>, request?: Request, eventId?: string): Promise<MetaResult> {
   const quiz = (order.quiz_data ?? {}) as Record<string, unknown>;
+  const tracking = (quiz.tracking ?? {}) as Record<string, unknown>;
+  const isVersao2 = isVersao2MetaSource(tracking.event_source_url);
   const isKidsBirthday = typeof quiz.site_variant === "string" && quiz.site_variant.startsWith("kids_birthday_");
-  const pixel = isKidsBirthday
+  const pixel = isVersao2 ? "1770550325070087" : isKidsBirthday
     ? (Deno.env.get("META_CAPI_PIXEL_ID_KIDS_BIRTHDAY") ?? "4049735971823443")
     : Deno.env.get("META_CAPI_PIXEL_ID");
-  const token = isKidsBirthday
+  const token = isVersao2 ? Deno.env.get("META_CAPI_ACCESS_TOKEN_VERSAO2") : isKidsBirthday
     ? (Deno.env.get("META_CAPI_ACCESS_TOKEN_KIDS_BIRTHDAY") ?? Deno.env.get("META_CAPI_ACCESS_TOKEN"))
     : Deno.env.get("META_CAPI_ACCESS_TOKEN");
   const resolvedEventId = eventId || `${eventName === "Purchase" ? "purchase" : "initiate"}_${String(order.id)}`;
@@ -28,7 +37,6 @@ async function sendMetaEvent(eventName: "InitiateCheckout" | "Purchase", order: 
 
   const phone = String(order.buyer_phone ?? "").replace(/\D/g, "");
   const nameParts = normalized(order.buyer_name).split(" ").filter(Boolean);
-  const tracking = (quiz.tracking ?? {}) as Record<string, unknown>;
   const eventSourceUrl = typeof tracking.event_source_url === "string" ? tracking.event_source_url : Deno.env.get("SITE_URL") ?? "";
   const fbp = typeof tracking.fbp === "string" ? tracking.fbp : undefined;
   const fbc = typeof tracking.fbc === "string" ? tracking.fbc : undefined;

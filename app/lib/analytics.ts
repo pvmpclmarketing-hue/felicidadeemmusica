@@ -1,5 +1,7 @@
 "use client";
 
+import { versao2MetaPixelId } from "./meta-pixel";
+
 declare global { interface Window { fbq?: (...args: unknown[]) => void; gtag?: (...args: unknown[]) => void; ttq?: { track: (event: string, data?: Record<string, unknown>) => void }; } }
 
 export type MetaBrowserData = { fbp?: string; fbc?: string; eventSourceUrl?: string };
@@ -9,6 +11,7 @@ const kidsBirthdayMetaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID_KIDS_BIRTH
 const sentPurchaseEvents = new Set<string>();
 
 function activeMetaPixelId() {
+  if (typeof window !== "undefined" && /^\/versao2\/?$/.test(window.location.pathname)) return versao2MetaPixelId;
   return typeof window !== "undefined" && window.location.pathname.startsWith("/versao-infantil")
     ? kidsBirthdayMetaPixelId
     : metaPixelId;
@@ -23,7 +26,7 @@ export function identifyMetaCustomer(phone: string, name?: string) {
   const normalized = phone.replace(/\D/g, "");
   if (!/^\d{10,11}$/.test(normalized) || !window.fbq) return;
   const nameParts = (name ?? "").trim().split(/\s+/).filter(Boolean);
-  const key = `meta:advanced-matching:${normalized}:${nameParts.join("_").toLowerCase()}`;
+  const key = `meta:advanced-matching:${activeMetaPixelId()}:${normalized}:${nameParts.join("_").toLowerCase()}`;
   if (window.sessionStorage.getItem(key)) return;
   window.fbq("init", activeMetaPixelId(), {
     ph: `55${normalized}`,
@@ -47,7 +50,7 @@ export function getMetaBrowserData(): MetaBrowserData {
 
 export function trackInitiateCheckout(eventId: string, amountCents = Number(process.env.NEXT_PUBLIC_MUSIC_PRICE_CENTS ?? 1990)) {
   const value = amountCents / 100;
-  window.fbq?.("track", "InitiateCheckout", { currency: "BRL", value }, { eventID: eventId });
+  window.fbq?.("trackSingle", activeMetaPixelId(), "InitiateCheckout", { currency: "BRL", value }, { eventID: eventId });
   if (window.location.pathname.startsWith("/tiktok")) window.ttq?.track("InitiateCheckout", { currency: "BRL", value, event_id: eventId, content_id: "musica-personalizada", content_type: "product", contents: [{ content_id: "musica-personalizada", content_type: "product", price: value, quantity: 1 }] });
   window.gtag?.("event", "begin_checkout", { currency: "BRL", value, transaction_id: eventId });
 }
@@ -83,7 +86,7 @@ export function trackPurchase(orderId: string, amountCents = Number(process.env.
   const value = amountCents / 100;
   const eventId = `purchase_${orderId}`;
   if (!claimPurchaseEvent(eventId)) return;
-  window.fbq?.("track", "Purchase", { currency: "BRL", value }, { eventID: eventId });
+  window.fbq?.("trackSingle", activeMetaPixelId(), "Purchase", { currency: "BRL", value }, { eventID: eventId });
   if (window.location.pathname.startsWith("/tiktok")) window.ttq?.track("CompletePayment", { currency: "BRL", value, event_id: eventId, content_id: "musica-personalizada", content_type: "product", contents: [{ content_id: "musica-personalizada", content_type: "product", price: value, quantity: 1 }] });
   window.gtag?.("event", "purchase", { currency: "BRL", value, transaction_id: orderId });
   if (window.location.pathname.startsWith("/tiktok")) {
