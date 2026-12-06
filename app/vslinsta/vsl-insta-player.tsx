@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./vsl-insta-player.module.css";
 
-export default function VslInstaPlayer() {
+export default function VslInstaPlayer({ ctaHref = "https://felicidadeemmusica.shop/" }: { ctaHref?: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [showCta, setShowCta] = useState(false);
@@ -65,7 +65,7 @@ export default function VslInstaPlayer() {
 
         <a
           className={`${styles.cta} ${showCta ? styles.ctaVisible : ""}`}
-          href="https://felicidadeemmusica.shop/"
+          href={ctaHref}
           aria-hidden={!showCta}
           tabIndex={showCta ? 0 : -1}
         >
