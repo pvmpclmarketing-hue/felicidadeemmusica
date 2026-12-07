@@ -16,7 +16,7 @@ Deno.serve((request) => withApiMonitoring("generate-audio-preview", request, asy
     const openAiKey = Deno.env.get("OPENAI_API_KEY"), kieKey = Deno.env.get("KIE_API_KEY"), callbackSecret = Deno.env.get("KIE_CALLBACK_SECRET"), rateSalt = Deno.env.get("PREVIEW_RATE_LIMIT_SALT");
     if (!openAiKey || !kieKey || !callbackSecret || !rateSalt) return fail("A prévia em música ainda não foi configurada.", 503);
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-    const fingerprint = await hash(`${rateSalt}:${natal ? "natal-audio:" : ""}${ip}:${input.recipient.trim().toLowerCase()}:${input.style.trim().toLowerCase()}:${input.voiceGender}:${input.honoree.trim().toLowerCase()}:${input.story.trim().replace(/\s+/g, " ").toLowerCase()}`);
+    const fingerprint = await hash(`${rateSalt}:${natal ? "natal-audio-short-v2:" : ""}${ip}:${input.recipient.trim().toLowerCase()}:${input.style.trim().toLowerCase()}:${input.voiceGender}:${input.honoree.trim().toLowerCase()}:${input.story.trim().replace(/\s+/g, " ").toLowerCase()}`);
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const { data: recent } = await supabase.from("audio_previews").select("id").eq("request_fingerprint", fingerprint).gte("created_at", since).order("created_at", { ascending: false }).limit(1).maybeSingle();
@@ -32,7 +32,10 @@ Deno.serve((request) => withApiMonitoring("generate-audio-preview", request, asy
     const { data: preview, error: previewError } = await supabase.from("audio_previews").insert({ recipient: input.recipient, style: input.style, voice_gender: input.voiceGender, honoree: input.honoree.trim(), story: input.story.trim(), lyric_text: lyrics, request_fingerprint: fingerprint }).select("id").single();
     if (previewError || !preview) throw new Error("Não foi possível preparar a prévia.");
     const callbackUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/kie-preview-webhook?secret=${encodeURIComponent(callbackSecret)}`;
-    const kieResponse = await fetch("https://api.kie.ai/api/v1/generate", { method: "POST", headers: { "content-type": "application/json", Authorization: `Bearer ${kieKey}` }, body: JSON.stringify({ customMode: true, instrumental: false, model: "V4", prompt: lyrics, style: input.style, title: natal ? "A canção da nossa ceia" : `Uma música para ${input.honoree.trim()}`, vocalGender: input.voiceGender, callBackUrl: callbackUrl }) });
+    const kieStyle = natal
+      ? "Natal brasileiro, pop acústico festivo, 110 BPM. Alvo 2:10–2:30, máximo 2:40. Voz desde o início, sem solos nem refrões extras. Final direto após a última linha."
+      : input.style;
+    const kieResponse = await fetch("https://api.kie.ai/api/v1/generate", { method: "POST", headers: { "content-type": "application/json", Authorization: `Bearer ${kieKey}` }, body: JSON.stringify({ customMode: true, instrumental: false, model: "V4", prompt: lyrics, style: kieStyle, title: natal ? "A canção da nossa ceia" : `Uma música para ${input.honoree.trim()}`, vocalGender: input.voiceGender, callBackUrl: callbackUrl }) });
     const kie = await kieResponse.json() as { data?: { taskId?: string }; msg?: string };
     const taskId = kie.data?.taskId;
     if (!kieResponse.ok || !taskId) { await supabase.from("audio_previews").update({ status: "failed", error_message: kie.msg ?? "A Kie não aceitou a geração." }).eq("id", preview.id); throw new Error(kie.msg ?? "Não foi possível iniciar a música."); }
