@@ -31,7 +31,7 @@ export function NatalLanding({ price, names, onNamesChange, onContinue, onResume
           <textarea id="family-names" value={names} onChange={(e) => onNamesChange(e.target.value)} aria-describedby="family-names-hint family-names-status" aria-invalid={family.length > 0 && !ready} rows={2} maxLength={350} placeholder="Ex.: Vó Helena, Miguel, Ana Clara" />
           <p className={styles.fieldStatus} id="family-names-status" aria-live="polite">{family.length > 0 && (ready ? `${family.length} de 8 nomes` : "Use até 8 nomes, com no máximo 40 caracteres cada.")}</p>
           <button type="submit" className={styles.gold} disabled={!ready}>Continuar para a lembrança</button>
-          <p className={styles.reassurance}>Você só paga se gostar da letra.</p>
+          <p className={styles.reassurance}>Você ouve uma prévia antes de decidir.</p>
           {onResume && <button type="button" className={styles.resume} onClick={onResume}>Voltar para minha letra salva</button>}
         </form>
       </div>
@@ -58,7 +58,7 @@ export function NatalLanding({ price, names, onNamesChange, onContinue, onResume
       <h2>Como a música fica pronta</h2>
       <ol>
         <li><span>01</span><h3>Conte quem faz parte</h3><p>Inclua os nomes e compartilhe uma memória, uma tradição ou um desejo para a família.</p></li>
-        <li><span>02</span><h3>Leia a letra</h3><p>Confira os nomes e veja como a história ficou antes de decidir se quer seguir.</p></li>
+        <li><span>02</span><h3>Ouça a prévia</h3><p>Escute até 1 minuto da sua música em uma única reprodução.</p></li>
         <li><span>03</span><h3>Receba pelo WhatsApp</h3><p>Após a confirmação do Pix, preparamos duas versões cantadas da mesma homenagem.</p></li>
       </ol>
     </section>
@@ -67,7 +67,7 @@ export function NatalLanding({ price, names, onNamesChange, onContinue, onResume
       <h2>Faça essa surpresa na próxima reunião.</h2>
       <p>Uma letra personalizada, duas versões cantadas e uma lembrança que dá para ouvir de novo.</p>
       <strong>{price}</strong>
-      <small>Pagamento único, só se você aprovar a letra.</small>
+      <small>Pagamento único, só se você gostar da prévia.</small>
       <a className={styles.gold} href="#comecar">Escrever a música da minha família</a>
     </section>
     <footer className={styles.footer}>Felicidade em Música · Especial de Natal</footer>
@@ -88,7 +88,7 @@ export function NatalQuiz({ story, setStory, onBack, onGenerate, error }: {
         <label htmlFor="family-story">Sua lembrança ou mensagem</label>
         <textarea id="family-story" value={story} onChange={(e) => setStory(e.target.value)} rows={6} maxLength={2500} placeholder="Ex.: Todo Natal a vó Helena faz rabanada e o Miguel aparece na cozinha para provar antes de todo mundo…" />
       {error && <p className={styles.error} role="alert">{error}</p>}
-      <button className={styles.gold} disabled={!ready}>Criar a letra de Natal</button>
+      <button className={styles.gold} disabled={!ready}>Criar nossa música de Natal</button>
     </form>
   </main>;
 }
