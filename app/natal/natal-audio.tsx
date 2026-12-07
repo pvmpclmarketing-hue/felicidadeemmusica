@@ -14,66 +14,113 @@ export async function natalAudioRequest<T>(endpoint: string, body: object, signa
   return data as T;
 }
 
+const previewLimit = 60;
+
 export function NatalPreviews({ previewId, audioUrls }: { previewId: string; audioUrls: string[] }) {
-  const [active, setActive] = useState<number | null>(null);
+  const active = useRef<HTMLAudioElement>(null);
   return <div className="preview-list">
     {audioUrls.map((src, index) => {
       const id = index === 0 ? previewId : `${previewId}:2`;
-      return <NatalOnePlay key={id} id={id} src={src} version={index + 1}
-        busy={active !== null && active !== index}
-        onStart={() => setActive(index)}
-        onStop={() => setActive((current) => current === index ? null : current)} />;
+      return <NatalPlayer key={id} id={id} src={src} version={index + 1} selectAudio={(node) => {
+        if (active.current !== node) active.current?.pause();
+        active.current = node;
+      }} />;
     })}
   </div>;
 }
 
-function NatalOnePlay({ id, src, version, busy, onStart, onStop }: {
-  id: string; src: string; version: number; busy: boolean; onStart: () => void; onStop: () => void;
+function NatalPlayer({ id, src, version, selectAudio }: {
+  id: string; src: string; version: number; selectAudio: (node: HTMLAudioElement) => void;
 }) {
   const audio = useRef<HTMLAudioElement>(null);
-  const started = useRef(false);
+  const position = useRef(0);
+  const lastSaved = useRef(-1);
+  const finished = useRef(false);
   const key = `fem:natal:played:${id}`;
-  const [locked, setLocked] = useState(true);
-  const [state, setState] = useState<"idle" | "playing" | "ended" | "error">("idle");
+  const [ready, setReady] = useState(false);
+  const [state, setState] = useState<"idle" | "loading" | "playing" | "paused" | "ended" | "error">("idle");
   const [seconds, setSeconds] = useState(0);
+
   useEffect(() => {
     try {
-      const played = localStorage.getItem(key) === "1";
-      setLocked(played);
-      if (played) setState("ended");
-    } catch { setState("error"); }
+      const stored = localStorage.getItem(key);
+      if (stored === "1") { finished.current = true; setState("ended"); }
+      else if (stored?.startsWith("position:")) {
+        const previous = Number(stored.slice(9));
+        if (Number.isFinite(previous) && previous > 0 && previous < previewLimit) {
+          position.current = previous;
+          setSeconds(previous);
+          setState("paused");
+        }
+      }
+    } catch {}
+    setReady(true);
     const node = audio.current;
     node?.setAttribute("disableremoteplayback", "");
     return () => node?.pause();
   }, [key]);
 
-  async function play() {
-    const node = audio.current;
-    if (!node || started.current || locked || busy) return;
-    try {
-      if (localStorage.getItem(key) === "1") { setState("ended"); setLocked(true); return; }
-      localStorage.setItem(key, "1");
-    } catch { setState("error"); return; }
-    started.current = true;
-    setLocked(true);
-    onStart();
-    try { await node.play(); setState("playing"); }
-    catch { setState("error"); onStop(); }
+  function save(complete = false) {
+    try { localStorage.setItem(key, complete ? "1" : `position:${position.current}`); } catch {}
   }
 
-  return <div className="v2-player">
-    <audio ref={audio} src={locked && state === "ended" && !started.current ? undefined : src} preload="none"
-      onEnded={() => { setState("ended"); onStop(); }} onError={() => { if (started.current) { setState("error"); onStop(); } }}
-      onTimeUpdate={(event) => {
-        const node = event.currentTarget;
-        setSeconds(Math.min(60, Math.floor(node.currentTime)));
-        if (node.currentTime >= 60) { node.pause(); setState("ended"); onStop(); }
+  function finish(node: HTMLAudioElement) {
+    finished.current = true;
+    save(true);
+    node.pause();
+    setState("ended");
+  }
+
+  function toggle() {
+    const node = audio.current;
+    if (!node || finished.current) return;
+    if (!node.paused) { node.pause(); return; }
+    selectAudio(node);
+    setState("loading");
+    void node.play().catch((error: unknown) => {
+      if (!finished.current && !(error instanceof DOMException && error.name === "AbortError")) setState("error");
+    });
+  }
+
+  const label = state === "loading" ? "Carregando áudio…" : state === "playing" ? "Pausar"
+    : state === "ended" ? "Prévia encerrada" : state === "error" ? "Tentar ouvir novamente"
+    : state === "paused" ? "Continuar ouvindo" : `Ouvir versão ${version}`;
+
+  return <div className="v2-player natal-preview-player" onContextMenu={(event) => event.preventDefault()}>
+    <audio ref={audio} src={ready && state !== "ended" ? src : undefined} preload="none"
+      onLoadedMetadata={({ currentTarget }) => {
+        if (position.current > 0 && position.current < currentTarget.duration) currentTarget.currentTime = position.current;
+      }}
+      onWaiting={({ currentTarget }) => { if (!currentTarget.paused && !finished.current) setState("loading"); }}
+      onPlaying={({ currentTarget }) => { if (!currentTarget.paused && !finished.current) setState("playing"); }}
+      onPause={({ currentTarget }) => {
+        if (finished.current) return;
+        position.current = Math.min(previewLimit, Math.max(position.current, currentTarget.currentTime));
+        if (position.current >= previewLimit) { finish(currentTarget); return; }
+        save();
+        setSeconds(position.current);
+        setState("paused");
+      }}
+      onError={() => { if (!finished.current) setState("error"); }}
+      onEnded={({ currentTarget }) => finish(currentTarget)}
+      onTimeUpdate={({ currentTarget }) => {
+        if (finished.current || currentTarget.seeking) return;
+        position.current = Math.min(previewLimit, Math.max(position.current, currentTarget.currentTime));
+        setSeconds(position.current);
+        if (position.current >= previewLimit) { finish(currentTarget); return; }
+        const wholeSecond = Math.floor(position.current);
+        if (wholeSecond !== lastSaved.current) { lastSaved.current = wholeSecond; save(); }
       }} />
-    <p>Versão {version} · Prévia de até 1 minuto</p>
-    <progress value={seconds} max={60} aria-label={`Progresso da prévia ${version}`} />
-    <p>{seconds === 60 ? "1:00" : `0:${String(seconds).padStart(2, "0")}`} / 1:00</p>
-    <button className="primary" type="button" disabled={locked || busy} onClick={() => void play()}>
-      {state === "playing" ? "Tocando sua prévia…" : state === "ended" ? "Prévia já ouvida" : state === "error" ? "Áudio indisponível" : `Ouvir versão ${version}`}
+    <p className="v2-player-label">Versão {version} · Prévia de até 1 minuto</p>
+    <div className="natal-play-progress" role="progressbar" aria-valuenow={Math.floor(seconds)}
+      aria-valuemin={0} aria-valuemax={previewLimit} aria-label={`Progresso da prévia ${version}`}>
+      <span className="natal-play-fill" style={{ width: `${seconds / previewLimit * 100}%` }} />
+      {state === "loading" && <span className="natal-play-buffer" style={{ left: `min(${seconds / previewLimit * 100}%, 85%)` }} />}
+    </div>
+    <p className="natal-play-time">{seconds >= previewLimit ? "1:00" : `0:${String(Math.floor(seconds)).padStart(2, "0")}`} / 1:00</p>
+    <button className="primary" type="button" disabled={!ready || state === "ended"} onClick={toggle}
+      aria-label={state === "loading" ? `Pausar carregamento da versão ${version}` : undefined}>
+      <span aria-hidden="true">{state === "loading" ? <span className="natal-play-spinner" /> : state === "playing" ? "Ⅱ" : state === "ended" ? "✓" : "▶"}</span> {label}
     </button>
   </div>;
 }

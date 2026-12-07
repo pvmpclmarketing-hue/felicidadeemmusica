@@ -1,4 +1,13 @@
 @import "tailwindcss";
+.natal-play-progress{position:relative;height:10px;margin:16px 0 6px;overflow:hidden;border-radius:99px;background:#ffffff29}
+.natal-play-fill,.natal-play-buffer{position:absolute;height:100%;border-radius:inherit}
+.natal-play-fill{left:0;background:linear-gradient(90deg,#ef8362,#f9cd82);transition:width .22s linear}
+.natal-play-buffer{width:15%;background:#ffe2ae;animation:natal-buffer .9s ease-in-out infinite alternate}
+.natal-play-time{color:#f1d4c4;font-size:.875rem;font-variant-numeric:tabular-nums}
+.natal-play-spinner{display:inline-block;width:1em;height:1em;vertical-align:-.12em;border:.14em solid #ffffff69;border-top-color:white;border-radius:50%;animation:natal-spinner .8s linear infinite}
+@keyframes natal-buffer{from{opacity:.25}to{opacity:.85}}
+@keyframes natal-spinner{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.natal-play-fill{transition:none}.natal-play-buffer,.natal-play-spinner{animation:none}}
 .music-loading-trivia{box-sizing:border-box;width:min(100%,620px);margin:20px auto 0;padding:14px clamp(14px,4vw,22px);border:1px solid #f4c57666;border-radius:18px;background:#35101f66;text-align:left}
 .music-loading-trivia-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;color:#f4c576;font-size:.875rem}
 .music-loading-trivia-header button{min-height:28px;padding:0 2px;color:#f8e3d6;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}

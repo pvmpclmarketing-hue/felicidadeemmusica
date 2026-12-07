@@ -16,7 +16,7 @@ Deno.serve((request) => withApiMonitoring("generate-audio-preview", request, asy
     const openAiKey = Deno.env.get("OPENAI_API_KEY"), kieKey = Deno.env.get("KIE_API_KEY"), callbackSecret = Deno.env.get("KIE_CALLBACK_SECRET"), rateSalt = Deno.env.get("PREVIEW_RATE_LIMIT_SALT");
     if (!openAiKey || !kieKey || !callbackSecret || !rateSalt) return fail("A prévia em música ainda não foi configurada.", 503);
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-    const fingerprint = await hash(`${rateSalt}:${natal ? "natal-audio-short-v2:" : ""}${ip}:${input.recipient.trim().toLowerCase()}:${input.style.trim().toLowerCase()}:${input.voiceGender}:${input.honoree.trim().toLowerCase()}:${input.story.trim().replace(/\s+/g, " ").toLowerCase()}`);
+    const fingerprint = await hash(`${rateSalt}:${natal ? "natal-audio-carol-v3:" : ""}${ip}:${input.recipient.trim().toLowerCase()}:${input.style.trim().toLowerCase()}:${input.voiceGender}:${input.honoree.trim().toLowerCase()}:${input.story.trim().replace(/\s+/g, " ").toLowerCase()}`);
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const { data: recent } = await supabase.from("audio_previews").select("id").eq("request_fingerprint", fingerprint).gte("created_at", since).order("created_at", { ascending: false }).limit(1).maybeSingle();
@@ -33,7 +33,7 @@ Deno.serve((request) => withApiMonitoring("generate-audio-preview", request, asy
     if (previewError || !preview) throw new Error("Não foi possível preparar a prévia.");
     const callbackUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/kie-preview-webhook?secret=${encodeURIComponent(callbackSecret)}`;
     const kieStyle = natal
-      ? "Natal brasileiro, pop acústico festivo, 110 BPM. Alvo 2:10–2:30, máximo 2:40. Voz desde o início, sem solos nem refrões extras. Final direto após a última linha."
+      ? "Brazilian Christmas carol (canção de Natal brasileira), emotional family Christmas ballad in Brazilian Portuguese. Warm female lead, upright piano, celesta, clear sleigh bells and chimes from the opening, orchestral strings, gentle choir in the final chorus. Classic Christmas harmony, intimate and moving, 4/4 at 92 BPM. Vocals enter promptly; follow the supplied verses once, no solos, no extended intro/outro. Finish at the final sung line, up to 2:40."
       : input.style;
     const kieEndpoint = natal ? "https://api.kie.ai/api/v1/jobs/createTask" : "https://api.kie.ai/api/v1/generate";
     const kieBody = natal
@@ -49,6 +49,7 @@ Deno.serve((request) => withApiMonitoring("generate-audio-preview", request, asy
           title: "A canção da nossa ceia",
           vocal_gender: input.voiceGender,
           duration: 160,
+          negative_tags: "sertanejo, sertanejo universitário, modão, música caipira, country, country pop, viola caipira, accordion, forró, arrocha, twangy vocals",
         },
       }
       : { customMode: true, instrumental: false, model: "V4", prompt: lyrics, style: kieStyle, title: `Uma música para ${input.honoree.trim()}`, vocalGender: input.voiceGender, callBackUrl: callbackUrl };
