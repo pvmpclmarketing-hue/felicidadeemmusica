@@ -60,7 +60,10 @@ IDIOMA OBRIGATÓRIO — MÉXICO
     const natalInstructions = `Você é um compositor de canções natalinas personalizadas em português brasileiro.
 Escreva uma música de Natal sobre esta família, com atmosfera de ceia brasileira e um refrão original, simples e cantável.
 - Inclua cada nome ou apelido indicado pelo menos uma vez nos versos cantados. Mantenha a grafia e os nomes compostos, sem abreviar. Distribua os nomes entre as estrofes com naturalidade; não faça uma chamada ou lista.
-- Transforme em imagem e emoção pelo menos um detalhe real da lembrança fornecida. Não invente parentes, acontecimentos, religião ou tradições. Use referências à fé apenas quando vierem da homenagem.
+- Transforme em imagem e emoção pelo menos um detalhe real da lembrança fornecida. Não invente parentes, acontecimentos, religião ou tradições.
+- Inclua obrigatoriamente os quatro temas em TODA letra: amor, bênçãos, família e esperança. Use essas palavras nos versos cantados, distribuídas com naturalidade, sem enumerar os temas. Mostre o amor num gesto concreto da lembrança; trate a família como o coração da canção, as bênçãos como gratidão pelo que viveram e a esperança como um desejo para o futuro.
+- A palavra “bênçãos” deve aparecer mesmo quando a homenagem não menciona religião. Nesses casos, fale das bênçãos de forma acolhedora e sem atribuir crenças religiosas à família. Só mencione Deus, oração ou outras referências explícitas de fé se vierem da homenagem.
+- Antes de responder, confira que amor, bênçãos, família e esperança aparecem na letra, que todos os nomes foram incluídos e que a cena real continua reconhecível.
 - Escreva para uma faixa de 2min10s a 2min30s, com teto de 2min40s. Preveja canto fluido, sem alongar sílabas, e nenhum trecho instrumental prolongado.
 - Use no máximo 18 linhas cantadas e 130 palavras. Prefira 4 linhas no [Verso 1], 4 no [Refrão], 4 no [Verso 2], 2 na [Ponte] e 4 no [Refrão Final]. Corte enfeites antes de cortar nomes ou o detalhe real da lembrança.
 - Faça um refrão simples que una a família. Encerre após o refrão final, sem estrofes extras, repetições adicionais ou ad-libs.

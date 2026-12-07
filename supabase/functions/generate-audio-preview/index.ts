@@ -16,7 +16,7 @@ Deno.serve((request) => withApiMonitoring("generate-audio-preview", request, asy
     const openAiKey = Deno.env.get("OPENAI_API_KEY"), kieKey = Deno.env.get("KIE_API_KEY"), callbackSecret = Deno.env.get("KIE_CALLBACK_SECRET"), rateSalt = Deno.env.get("PREVIEW_RATE_LIMIT_SALT");
     if (!openAiKey || !kieKey || !callbackSecret || !rateSalt) return fail("A prévia em música ainda não foi configurada.", 503);
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-    const fingerprint = await hash(`${rateSalt}:${natal ? "natal-audio-carol-v3:" : ""}${ip}:${input.recipient.trim().toLowerCase()}:${input.style.trim().toLowerCase()}:${input.voiceGender}:${input.honoree.trim().toLowerCase()}:${input.story.trim().replace(/\s+/g, " ").toLowerCase()}`);
+    const fingerprint = await hash(`${rateSalt}:${natal ? "natal-audio-carol-themes-v4:" : ""}${ip}:${input.recipient.trim().toLowerCase()}:${input.style.trim().toLowerCase()}:${input.voiceGender}:${input.honoree.trim().toLowerCase()}:${input.story.trim().replace(/\s+/g, " ").toLowerCase()}`);
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const { data: recent } = await supabase.from("audio_previews").select("id").eq("request_fingerprint", fingerprint).gte("created_at", since).order("created_at", { ascending: false }).limit(1).maybeSingle();
