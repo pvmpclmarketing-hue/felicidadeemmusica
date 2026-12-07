@@ -17,6 +17,13 @@ const manualPixReceiver = process.env.NEXT_PUBLIC_MANUAL_PIX_RECEIVER ?? "PAULO 
 const manualPixKey = process.env.NEXT_PUBLIC_MANUAL_PIX_KEY ?? "54382323000116";
 const musicPrice = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(Number(process.env.NEXT_PUBLIC_MUSIC_PRICE_CENTS ?? 1990) / 100);
 const savedLyricKey = "fem:lyric-preview:v1";
+const natalTrivia = [
+  "Jingle Bells foi publicada em 1857 com outro título: The One Horse Open Sleigh, ou “trenó aberto puxado por um cavalo”.",
+  "A poinsétia, tão comum nas decorações de Natal, é nativa do México. Por lá, é conhecida como flor de Nochebuena.",
+  "Na Alemanha do século XVII, já se enfeitavam árvores de Natal com velas, flores de papel e doces.",
+  "No folclore islandês, 13 figuras travessas visitam as crianças nas noites antes do Natal, uma por vez.",
+  "Na Islândia, presentear com livros no Natal é tradição. Muita gente aproveita a noite da ceia para começar a leitura.",
+] as const;
 type SavedLyric = { form: Form; lyrics: string; revisionUsed: boolean; createdAt: number; previewId?: string };
 async function responseJson<T>(response: Response): Promise<T> {
   const raw = await response.text();
@@ -81,7 +88,7 @@ export default function Home({directDownload=false,manualPayment=false,childrenB
   if (view !== "landing" && paymentApproved) return <PaymentApproved directDownload={directDownload} orderId={pix?.orderId} supportWhatsApp={supportWhatsApp}/>;
   if (view !== "landing" && manualPayment && view === "pix" && loading) return <ReceiptVerification/>;
   if (view === "audioStory") return <AudioStoryRecorder onBack={()=>setView("quiz")} onContinue={(story)=>void generateLyrics(story)}/>;
-  if (view === "generatingLyrics") return <MusicGenerationLoading kicker={isNatal?"CRIANDO SUA MÚSICA":"CRIANDO SUA LETRA"} title={isNatal?"Estamos produzindo a canção da sua ceia.":"Estamos transformando a sua história em uma letra única."} description="Cada detalhe está sendo organizado com carinho para emocionar alguém especial." phrases={["Estamos entendendo cada detalhe da sua história", "Escolhendo as palavras que mais emocionam", "Dando ritmo e sentimento à sua lembrança", "Sua letra está recebendo os últimos detalhes"]}/>;
+  if (view === "generatingLyrics") return <MusicGenerationLoading kicker={isNatal?"CRIANDO SUA MÚSICA":"CRIANDO SUA LETRA"} title={isNatal?"Estamos produzindo a canção da sua ceia.":"Estamos transformando a sua história em uma letra única."} description="Cada detalhe está sendo organizado com carinho para emocionar alguém especial." phrases={["Estamos entendendo cada detalhe da sua história", "Escolhendo as palavras que mais emocionam", "Dando ritmo e sentimento à sua lembrança", "Sua letra está recebendo os últimos detalhes"]} trivia={isNatal ? natalTrivia : undefined}/>;
   if (isNatal && view === "lyrics" && natalAudio) return <main className="flow v2-flow center preview-screen"><button className="brand-back" onClick={()=>setView("landing")}>Voltar ao início</button><p className="kicker">ESPECIAL DE NATAL · SUA PRÉVIA</p><h1>A canção da nossa ceia</h1><p className="v2-copy">Os nomes da sua família já ganharam melodia. Quando estiver pronto, aperte o play: dá para ouvir uma única vez.</p><NatalOnePlay key={natalPreviewId} id={natalPreviewId} src={natalAudio} /><button className="primary" onClick={()=>{setView("contact");window.scrollTo({top:0});}}>Receber as duas versões completas · {formattedPrice}</button></main>;
   if (isNatal && view === "landing") return <NatalLanding price={formattedPrice} names={form.honoree} onNamesChange={(value)=>set("honoree",value)} onContinue={()=>{setError("");setRevisionUsed(false);setStep(1);setView("quiz");window.scrollTo({top:0});}} onResume={savedLyric ? start : undefined} />;
   if (isNatal && view === "quiz") return <NatalQuiz story={form.story} setStory={(value)=>set("story",value)} onBack={()=>{setView("landing");window.scrollTo({top:0});}} onGenerate={()=>void generateLyrics()} error={error} />;
