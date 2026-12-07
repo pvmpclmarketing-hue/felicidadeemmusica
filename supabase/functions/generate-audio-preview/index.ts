@@ -35,7 +35,24 @@ Deno.serve((request) => withApiMonitoring("generate-audio-preview", request, asy
     const kieStyle = natal
       ? "Natal brasileiro, pop acústico festivo, 110 BPM. Alvo 2:10–2:30, máximo 2:40. Voz desde o início, sem solos nem refrões extras. Final direto após a última linha."
       : input.style;
-    const kieResponse = await fetch("https://api.kie.ai/api/v1/generate", { method: "POST", headers: { "content-type": "application/json", Authorization: `Bearer ${kieKey}` }, body: JSON.stringify({ customMode: true, instrumental: false, model: "V4", prompt: lyrics, style: kieStyle, title: natal ? "A canção da nossa ceia" : `Uma música para ${input.honoree.trim()}`, vocalGender: input.voiceGender, callBackUrl: callbackUrl }) });
+    const kieEndpoint = natal ? "https://api.kie.ai/api/v1/jobs/createTask" : "https://api.kie.ai/api/v1/generate";
+    const kieBody = natal
+      ? {
+        model: "ai-music-api/generate",
+        callBackUrl: callbackUrl,
+        input: {
+          model: "V6",
+          custom_mode: true,
+          instrumental: false,
+          lyrics,
+          style: kieStyle,
+          title: "A canção da nossa ceia",
+          vocal_gender: input.voiceGender,
+          duration: 160,
+        },
+      }
+      : { customMode: true, instrumental: false, model: "V4", prompt: lyrics, style: kieStyle, title: `Uma música para ${input.honoree.trim()}`, vocalGender: input.voiceGender, callBackUrl: callbackUrl };
+    const kieResponse = await fetch(kieEndpoint, { method: "POST", headers: { "content-type": "application/json", Authorization: `Bearer ${kieKey}` }, body: JSON.stringify(kieBody) });
     const kie = await kieResponse.json() as { data?: { taskId?: string }; msg?: string };
     const taskId = kie.data?.taskId;
     if (!kieResponse.ok || !taskId) { await supabase.from("audio_previews").update({ status: "failed", error_message: kie.msg ?? "A Kie não aceitou a geração." }).eq("id", preview.id); throw new Error(kie.msg ?? "Não foi possível iniciar a música."); }
