@@ -2,16 +2,10 @@ import Image from "next/image";
 import { parseFamilyNames, validFamilyNames } from "../../supabase/functions/generate-lyrics/natal-names";
 import styles from "./natal.module.css";
 
-const moods = [
-  ["Natal acústico", "Violão e sinos", "Aconchegante, como uma conversa na sala."],
-  ["Natal emocionante", "Piano e cordas", "Para uma homenagem de arrepiar."],
-  ["Pop natalino", "Pop festivo", "Leve, alegre e gostoso de cantar junto."],
-];
-
 function NatalProgress({ step }: { step: number }) {
   return <>
-    <p className={styles.eyebrow}>ETAPA {step} DE 3</p>
-    <div className={styles.progress} aria-hidden="true">{[1, 2, 3].map((i) => <span key={i} data-active={i <= step} />)}</div>
+    <p className={styles.eyebrow}>ETAPA {step} DE 2</p>
+    <div className={styles.progress} aria-hidden="true">{[1, 2].map((i) => <span key={i} data-active={i <= step} />)}</div>
   </>;
 }
 
@@ -80,28 +74,21 @@ export function NatalLanding({ price, names, onNamesChange, onContinue, onResume
   </main>;
 }
 
-export function NatalQuiz({ step, setStep, story, mood, voice, setStory, setMood, setVoice, onBack, onGenerate, error }: {
-  step: number; setStep: (step: number) => void; story: string; mood: string; voice: string;
-  setStory: (value: string) => void; setMood: (value: string) => void; setVoice: (value: "m" | "f") => void;
+export function NatalQuiz({ story, setStory, onBack, onGenerate, error }: {
+  story: string; setStory: (value: string) => void;
   onBack: () => void; onGenerate: () => void; error: string;
 }) {
-  const isStory = step < 2;
-  const ready = isStory ? story.trim().split(/\s+/).length >= 2 : Boolean(mood && voice);
+  const ready = story.trim().split(/\s+/).length >= 2;
   return <main className={styles.quiz}>
-    <button type="button" className={styles.back} onClick={isStory ? onBack : () => setStep(1)}>{isStory ? "Voltar aos nomes" : "Voltar à lembrança"}</button>
-    <NatalProgress step={isStory ? 2 : 3} />
-    <h1>{isStory ? "Qual lembrança tem a cara da sua família?" : "Como você imagina essa música?"}</h1>
-    <form onSubmit={(event) => { event.preventDefault(); if (ready) isStory ? setStep(2) : onGenerate(); }}>
-      {isStory ? <>
+    <button type="button" className={styles.back} onClick={onBack}>Voltar aos nomes</button>
+    <NatalProgress step={2} />
+    <h1>Qual lembrança tem a cara da sua família?</h1>
+    <form onSubmit={(event) => { event.preventDefault(); if (ready) onGenerate(); }}>
         <p>Pode ser uma tradição da ceia, uma frase que sempre faz todo mundo rir ou algo que você gostaria de dizer a eles.</p>
         <label htmlFor="family-story">Sua lembrança ou mensagem</label>
         <textarea id="family-story" value={story} onChange={(e) => setStory(e.target.value)} rows={6} maxLength={2500} placeholder="Ex.: Todo Natal a vó Helena faz rabanada e o Miguel aparece na cozinha para provar antes de todo mundo…" />
-      </> : <>
-        <fieldset><legend>Clima da canção</legend><div className={styles.options}>{moods.map(([value, title, detail]) => <label key={value}><input name="natal-mood" type="radio" checked={mood === value} onChange={() => setMood(value)} /><span><b>{title}</b><small>{detail}</small></span></label>)}</div></fieldset>
-        <fieldset><legend>Voz principal</legend><div className={styles.voices}>{(["f", "m"] as const).map((value) => <label key={value}><input name="natal-voice" type="radio" checked={voice === value} onChange={() => setVoice(value)} />{value === "f" ? "Feminina" : "Masculina"}</label>)}</div></fieldset>
-      </>}
       {error && <p className={styles.error} role="alert">{error}</p>}
-      <button className={styles.gold} disabled={!ready}>{isStory ? "Continuar para o estilo" : "Criar a letra de Natal"}</button>
+      <button className={styles.gold} disabled={!ready}>Criar a letra de Natal</button>
     </form>
   </main>;
 }

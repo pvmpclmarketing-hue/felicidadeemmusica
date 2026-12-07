@@ -76,17 +76,10 @@
 .progress span[data-active="true"] { background: var(--gold); }
 .quiz h1 { color: var(--cream); font-size: clamp(2.25rem, 6vw, 4rem); line-height: 1.08; margin: 22px 0 15px; }
 .quiz form > p { color: #e9ddc5; line-height: 1.65; }
-.quiz form > label, .quiz legend { display: block; font-weight: 800; margin: 18px 0 8px; }
+.quiz form > label { display: block; font-weight: 800; margin: 18px 0 8px; }
 .quiz textarea { display: block; width: 100%; background: #f9f1df; border: 1px solid #e1c793; border-radius: 8px; padding: 13px; font: inherit; color: #163729; resize: vertical; }
 .quiz textarea::placeholder { color: #596252; }
 .quiz .gold { width: 100%; margin-top: 20px; }
-.quiz fieldset { margin: 0 0 12px; padding: 0; border: 0; }
-.options, .voices { display: grid; gap: 8px; }
-.voices { grid-template-columns: 1fr 1fr; }
-.options label, .voices label { min-height: 49px; display: flex; gap: 10px; align-items: center; padding: 11px 13px; border: 1px solid #e6cb9280; border-radius: 8px; cursor: pointer; }
-.options label:has(:checked), .voices label:has(:checked) { background: #335546; border-color: var(--gold); }
-.options input, .voices input { width: 17px; height: 17px; accent-color: var(--gold); flex: 0 0 auto; }
-.options small { display: block; color: #e9ddc5; font-size: .875rem; margin-top: 3px; }
 .quiz .error { color: #ffcebe; }
 .theme :global(.flow) { background: radial-gradient(ellipse at 85% 10%, #345544 0%, transparent 70%), var(--pine-deep); }
 .theme :global(.flow.light) { background: var(--cream); color: var(--ink); }
