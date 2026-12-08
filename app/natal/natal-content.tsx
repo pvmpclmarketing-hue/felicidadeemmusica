@@ -2,6 +2,19 @@ import Image from "next/image";
 import { parseFamilyNames, validFamilyNames } from "../../supabase/functions/generate-lyrics/natal-names";
 import styles from "./natal.module.css";
 
+const natalExamples = [
+  {
+    title: "A estrela na mesa",
+    story: "Clara e Miguel faziam rabanadas com a vó Lúcia quando a estrela caiu do pinheiro. Ela foi parar no centro da mesa — e na foto da ceia.",
+    src: "/natal-estrela-na-mesa.mp3",
+  },
+  {
+    title: "Um abraço na porta",
+    story: "Elisa e Bento estavam com saudade do vovô Antônio. Na noite de Natal, ele chegou de surpresa com biscoitos de canela e um abraço apertado.",
+    src: "/natal-abraco-na-porta.mp3",
+  },
+] as const;
+
 function NatalProgress({ step }: { step: number }) {
   return <>
     <p className={styles.eyebrow}>ETAPA {step} DE 2</p>
@@ -24,6 +37,7 @@ export function NatalLanding({ price, names, onNamesChange, onContinue, onResume
         <p className={styles.eyebrow}>UM PRESENTE PARA TOCAR NA CEIA</p>
         <h1>Na ceia, dê o play.<br /> <em>Deixe sua família<br className={styles.desktopBreak} /> se ouvir.</em></h1>
         <p className={styles.lead}>Crie uma música de Natal com os nomes e as lembranças que só a sua família conhece.</p>
+        <a className={styles.examplesLink} href="#exemplos-natal">Ouvir exemplos de músicas de Natal</a>
         <form id="comecar" className={styles.startQuiz} onSubmit={(event) => { event.preventDefault(); if (ready) onContinue(); }}>
           <NatalProgress step={1} />
           <label htmlFor="family-names">Quem vai aparecer na música?</label>
@@ -40,17 +54,24 @@ export function NatalLanding({ price, names, onNamesChange, onContinue, onResume
         <figcaption><span aria-hidden="true">♫</span><div><small>FEITA COM OS NOMES DA FAMÍLIA</small><strong>A canção da nossa ceia</strong></div><span className={styles.bars} aria-hidden="true">▂▅▃▆▂</span></figcaption>
       </figure>
     </section>
-    <section className={styles.paper}>
-      <div className={styles.paperInner}>
-        <div>
-          <p className={styles.eyebrow}>SÓ A SUA FAMÍLIA PODERIA CANTAR ASSIM</p>
-          <h2>Uma letra com detalhes que ninguém mais saberia escrever.</h2>
-          <p>A receita que passa de geração em geração, um apelido que pegou, a cadeira que sempre guardam para alguém. Você conta o que faz essa noite ser de vocês. Esses detalhes viram versos, e os nomes entram na letra.</p>
+    <section id="exemplos-natal" className={styles.paper} aria-labelledby="exemplos-natal-titulo">
+      <div className={styles.examplesInner}>
+        <p className={styles.eyebrow}>EXEMPLOS PARA OUVIR</p>
+        <h2 id="exemplos-natal-titulo">Quando uma lembrança de Natal vira música</h2>
+        <p>Dois trechos inspirados em histórias fictícias. Dê o play e imagine os nomes da sua família no refrão.</p>
+        <div className={styles.examplesGrid} onPlay={(event) => {
+          for (const player of event.currentTarget.querySelectorAll("audio")) {
+            if (player !== event.target) player.pause();
+          }
+        }}>
+          {natalExamples.map(({ title, story, src }) => <article key={src} className={styles.exampleCard}>
+            <span className={styles.exampleIcon} aria-hidden="true">♫</span>
+            <h3>{title}</h3>
+            <p>{story}</p>
+            <audio controls controlsList="nodownload" preload="none" src={src} aria-label={`Ouvir ${title}`} />
+          </article>)}
         </div>
-        <blockquote className={styles.sample}>
-          <small>EXEMPLO ILUSTRATIVO DE LETRA</small>
-          <p>“Helena acende as luzes,<br /> Miguel já puxa o refrão.<br /> E quando a Ana abre a porta,<br /> cabe mais um coração.”</p>
-        </blockquote>
+        <a className={styles.gold} href="#comecar">Criar a música da minha família</a>
       </div>
     </section>
     <section className={styles.steps}>

@@ -11,7 +11,7 @@
 .theme h1, .theme h2, .theme h3 { font-family: var(--font-playfair), Georgia, serif; text-wrap: balance; }
 .theme :is(a,button,input,textarea):focus-visible { outline: 3px solid #d29f50; outline-offset: 4px; }
 .landing { overflow: clip; background: radial-gradient(ellipse at 72% 9%, #315142 0%, transparent 48%), var(--pine-deep); }
-.top, .hero, .steps, .paperInner { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
+.top, .hero, .steps, .examplesInner { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
 .top { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #e8d3a33b; }
 .brand { color: var(--cream); text-decoration: none; font: 700 clamp(1.1rem, 2.4vw, 1.48rem) var(--font-playfair), Georgia, serif; }
 .brand i { color: var(--gold); }
@@ -50,12 +50,17 @@
 .bars { margin-left: auto; color: var(--gold); }
 .paper { background: var(--cream); color: var(--ink); padding: clamp(44px, 7vw, 85px) 0; }
 .paper .eyebrow { color: #76521c; }
-.paperInner { display: grid; grid-template-columns: 1fr .85fr; align-items: center; gap: clamp(28px, 6vw, 85px); }
+.examplesLink { display: inline-block; margin: -5px 0 18px; color: var(--gold); font-size: .94rem; font-weight: 750; text-decoration: underline; text-underline-offset: .22em; }
+.examplesInner { max-width: 960px; text-align: center; }
+.examplesInner > p:not(.eyebrow) { max-width: 54ch; margin-inline: auto; }
+.examplesGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 3vw, 24px); margin: 25px 0; text-align: left; }
+.exampleCard { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: clamp(16px, 3vw, 26px); border: 1px solid #dcc69d; border-radius: 16px; background: #fffaf0; }
+.exampleIcon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #214936; color: #f6dc9b; }
+.exampleCard h3 { margin: 0; font: 700 clamp(1.25rem, 2.5vw, 1.55rem)/1.2 var(--font-playfair), Georgia, serif; }
+.exampleCard p { margin: 0 0 7px; color: #45564a; }
+.exampleCard audio { display: block; width: 100%; min-width: 0; margin-top: auto; }
 .theme h2 { margin: 12px 0 15px; font-size: clamp(2.15rem, 4.65vw, 3.55rem); line-height: 1.1; letter-spacing: -.045em; }
 .paper p:not(.eyebrow), .steps li p, .offer p:not(.eyebrow) { font-size: 1rem; line-height: 1.7; }
-.sample { position: relative; margin: 0; padding: clamp(26px, 5vw, 45px); border-left: 4px solid #a05a53; background: #efe3ca; }
-.sample small { font-size: .75rem; font-weight: 800; letter-spacing: .11em; }
-.sample p:not(.eyebrow) { font: italic 600 clamp(1.23rem, 2.4vw, 1.9rem)/1.45 var(--font-playfair), Georgia, serif; margin-bottom: 0; }
 .steps { padding-block: clamp(46px, 7vw, 84px); }
 .steps ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin: 30px 0 0; padding: 0; list-style: none; }
 .steps li { border-top: 1px solid #d3b77d66; padding-top: 15px; }
@@ -85,9 +90,9 @@
 .theme :global(.flow.light) { background: var(--cream); color: var(--ink); }
 .theme :global(.flow:not(.light) .primary) { background: linear-gradient(112deg, #f9e4b1, #eec775); color: #19372b; }
 @media (max-width: 720px) {
-  .top, .hero, .steps, .paperInner { width: calc(100% - 36px); }
+  .top, .hero, .steps, .examplesInner { width: calc(100% - 36px); }
   .top { min-height: 66px; }
-  .hero, .paperInner { grid-template-columns: 1fr; }
+  .hero, .examplesGrid { grid-template-columns: 1fr; }
   .hero { padding-top: 19px; gap: 20px; }
   .hero h1 { margin: 9px 0 12px; font-size: clamp(2rem, 8.1vw, 3.85rem); }
   .hero .lead { margin-bottom: 14px; line-height: 1.45; }
