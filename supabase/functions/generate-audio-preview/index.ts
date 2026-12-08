@@ -16,7 +16,7 @@ Deno.serve((request) => withApiMonitoring("generate-audio-preview", request, asy
     const openAiKey = Deno.env.get("OPENAI_API_KEY"), kieKey = Deno.env.get("KIE_API_KEY"), callbackSecret = Deno.env.get("KIE_CALLBACK_SECRET"), rateSalt = Deno.env.get("PREVIEW_RATE_LIMIT_SALT");
     if (!openAiKey || !kieKey || !callbackSecret || !rateSalt) return fail("A prévia em música ainda não foi configurada.", 503);
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-    const fingerprint = await hash(`${rateSalt}:${natal ? "natal-audio-gospel-v5:" : ""}${ip}:${input.recipient.trim().toLowerCase()}:${input.style.trim().toLowerCase()}:${input.voiceGender}:${input.honoree.trim().toLowerCase()}:${input.story.trim().replace(/\s+/g, " ").toLowerCase()}`);
+    const fingerprint = await hash(`${rateSalt}:${natal ? "natal-audio-gospel-v6-tempo:" : ""}${ip}:${input.recipient.trim().toLowerCase()}:${input.style.trim().toLowerCase()}:${input.voiceGender}:${input.honoree.trim().toLowerCase()}:${input.story.trim().replace(/\s+/g, " ").toLowerCase()}`);
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const { data: recent } = await supabase.from("audio_previews").select("id").eq("request_fingerprint", fingerprint).gte("created_at", since).order("created_at", { ascending: false }).limit(1).maybeSingle();
@@ -33,7 +33,7 @@ Deno.serve((request) => withApiMonitoring("generate-audio-preview", request, asy
     if (previewError || !preview) throw new Error("Não foi possível preparar a prévia.");
     const callbackUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/kie-preview-webhook?secret=${encodeURIComponent(callbackSecret)}`;
     const kieStyle = natal
-      ? "Brazilian Christmas carol (canção de Natal brasileira), emotional Brazilian Portuguese Christmas ballad with a soft gospel influence, warm gospel piano harmony and gentle backing vocals, intimate rather than a church service. Warm female lead, upright piano, celesta, clear sleigh bells and chimes from the opening, orchestral strings, gentle choir in the final chorus. Classic Christmas harmony, intimate and moving, 4/4 at 92 BPM. Vocals enter promptly; follow the supplied verses once, no solos, no extended intro/outro. Finish at the final sung line, up to 2:40."
+      ? "Brazilian Christmas carol (canção de Natal brasileira), emotional Brazilian Portuguese Christmas ballad with a soft gospel influence, warm gospel piano harmony and gentle backing vocals, intimate rather than a church service. Warm female lead, upright piano, celesta, clear sleigh bells and chimes from the opening, orchestral strings, gentle choir in the final chorus. Classic Christmas harmony, steady moderate pulse at 106–110 BPM in 4/4. Keep the beat moving with light percussion and flowing piano; warm, singable verses and a gently swelling festive chorus. Avoid a slow half-time ballad feel. Use an original melody. Vocals enter promptly; follow the supplied verses once, no solos, no extended intro/outro. Finish at the final sung line, up to 2:40."
       : input.style;
     const kieEndpoint = natal ? "https://api.kie.ai/api/v1/jobs/createTask" : "https://api.kie.ai/api/v1/generate";
     const kieBody = natal
