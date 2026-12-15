@@ -88,6 +88,7 @@
 .quiz .error { color: #ffcebe; }
 .theme :global(.flow) { background: radial-gradient(ellipse at 85% 10%, #345544 0%, transparent 70%), var(--pine-deep); }
 .theme :global(.flow.light) { background: var(--cream); color: var(--ink); }
+.theme :global(.music-loading .music-loading-note) { display: none; }
 .theme :global(.flow:not(.light) .primary) { background: linear-gradient(112deg, #f9e4b1, #eec775); color: #19372b; }
 @media (max-width: 720px) {
   .top, .hero, .steps, .examplesInner { width: calc(100% - 36px); }
