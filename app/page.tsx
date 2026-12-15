@@ -95,7 +95,8 @@ export default function Home({directDownload=false,manualPayment=false,childrenB
     <h1>A canção da nossa ceia</h1>
     <p className="v2-copy">Os nomes da sua família já ganharam melodia. Ouça até 1 minuto de cada versão, uma vez por prévia.</p>
     <NatalPreviews key={natalPreviewId} previewId={natalPreviewId} audioUrls={natalAudios} />
-    <button className="primary" onClick={()=>{setView("contact");window.scrollTo({top:0});}}>Desbloquear música completa · {formattedPrice}</button>
+    <button className="primary" aria-describedby="natal-delivery-note" onClick={()=>{setView("contact");window.scrollTo({top:0});}}>Desbloquear música completa · {formattedPrice}</button>
+    <p id="natal-delivery-note" className="v2-copy">Depois de desbloquear, você recebe as duas versões completas pelo WhatsApp para compartilhar com toda a família.</p>
   </main>;
   if (isNatal && view === "landing") return <NatalLanding price={formattedPrice} names={form.honoree} onNamesChange={(value)=>set("honoree",value)} onContinue={()=>{setError("");setRevisionUsed(false);setStep(1);setView("quiz");window.scrollTo({top:0});}} onResume={savedLyric ? start : undefined} />;
   if (isNatal && view === "quiz") return <NatalQuiz story={form.story} setStory={(value)=>set("story",value)} onBack={()=>{setView("landing");window.scrollTo({top:0});}} onGenerate={()=>void generateLyrics()} error={error} />;
