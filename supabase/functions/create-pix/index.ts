@@ -71,7 +71,7 @@ Deno.serve((request) => withApiMonitoring("create-pix", request, async () => {
       : input.productVariant === "kids_birthday"
       ? 2990
       : (input.productVariant === "felicidadeemmusica_shop" || input.productVariant === "shop_root_29") && isFelicidadeEmMusicaShop
-        ? (input.productVariant === "shop_root_29" ? 2900 : 1200)
+        ? (input.productVariant === "shop_root_29" ? 1900 : 1200)
         : Number(Deno.env.get("MUSIC_PRICE_CENTS") ?? "1990");
     if (!Number.isInteger(amountCents) || amountCents < 100) throw new Error("Valor da música não foi configurado corretamente.");
     let lyrics = input.lyricText?.trim() || null;
